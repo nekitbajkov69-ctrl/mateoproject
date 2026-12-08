@@ -85,6 +85,13 @@
     .priv-price { font-size: 28px; font-weight: 900; color: #38bdf8; margin-bottom: 14px; }
     .priv-card.adm .priv-price { color: #f59e0b; }
     .priv-list { list-style: none; color: #cbd5e1; font-size: 14px; line-height: 1.7; margin-bottom: 20px; }
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: #1e293b; color: #fff;
+      border: 1px solid #38bdf8; padding: 14px 20px; border-radius: 12px; font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5); transform: translateY(100px); opacity: 0;
+      transition: 0.3s; z-index: 9999;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
 
     .search-inp {
       width: 100%; max-width: 360px; padding: 11px 14px; border-radius: 10px;
@@ -222,6 +229,17 @@
     </div>
   </div>
 </main>
+<div class="toast" id="toast">✅ Скопировано!</div>
+
+<div class="modal" id="buy-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="box">
+    <h3 id="buy-title" style="color:#38bdf8;margin-bottom:8px">Покупка привилегии</h3>
+    <p style="font-size:13px;color:#94a3b8;margin-bottom:14px">Введи свой SteamID или ссылку на профиль Steam, чтобы мы выдали права после оплаты:</p>
+    <input class="inp" id="buy-steam" placeholder="Например: STEAM_0:1:123456 или ссылка на Steam">
+    <button class="copy" id="buy-go" style="margin-bottom:8px">Перейти к оплате</button>
+    <button class="copy" style="background:#1e293b" onclick="document.getElementById('buy-modal').classList.remove('open')">Отмена</button>
+  </div>
+</div>
 
 <div class="modal" id="modal" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="box">
@@ -331,16 +349,26 @@ function switchTab(tab) {
   });
 }
 
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3000);
+}
+
 function buyPriv(name, price) {
-  window.open(`${DONATE_URL}?amount=${price}`, "_blank");
+  document.getElementById("buy-title").textContent = `Покупка ${name} — ${price} ₽`;
+  const goBtn = document.getElementById("buy-go");
+  goBtn.onclick = () => {
+    const steam = document.getElementById("buy-steam").value.trim();
+    if (!steam) { alert("Пожалуйста, введи свой SteamID или ссылку на профиль!"); return; }
+    navigator.clipboard.writeText(`${name} | ${steam}`);
+    showToast("📋 Данные скопированы! Вставь их в комментарий к донату");
+    setTimeout(() => window.open(`${DONATE_URL}?amount=${price}`, "_blank"), 600);
+  };
+  document.getElementById("buy-modal").classList.add("open");
 }
-function setDonate(v) { document.getElementById("don-sum").value = v; }
-function sendDonate() {
-  const sum = Number(document.getElementById("don-sum").value);
-  const url = sum > 0 ? `${DONATE_URL}?amount=${sum}` : DONATE_URL;
-  window.open(url, "_blank");
-  document.getElementById("don-sum").value = "";
-}
+
 
 function renderModes() {
   document.getElementById("modes").innerHTML = db.map(m =>
