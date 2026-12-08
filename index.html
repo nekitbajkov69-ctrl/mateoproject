@@ -398,6 +398,14 @@ function buyPriv(name, price) {
   };
   document.getElementById("buy-modal").classList.add("open");
 }
+function setDonate(v) {
+  document.getElementById("don-sum").value = v;
+}
+
+function goDonate() {
+  const sum = Number(document.getElementById("don-sum").value) || 50;
+  window.open(`${DONATE_URL}?amount=${sum}`, "_blank");
+}
 
 
 function renderModes() {
