@@ -130,7 +130,9 @@
     <div class="m-item act" id="nav-modes" onclick="switchTab('modes')">🎮 Режимы</div>
     <div class="m-item" id="nav-shop" onclick="switchTab('shop')" style="color:#f59e0b">🛒 Магазин</div>
     <div class="m-item" id="nav-top" onclick="switchTab('top')">🏆 Лидерборд</div>
-    <div class="m-item" id="nav-bans" onclick="switchTab('bans')">🚫 Баны</div>
+    <div class="m-item" id="nav-bans" onclick="switchTab('bans')">🚫 Баны</div>  
+      <div class="m-item" id="nav-rules" onclick="switchTab('rules')">📜 Правила</div>
+
   </div>
   <div class="tg">
     <b>MATEO PROJECT TG</b>
@@ -226,6 +228,34 @@
         <thead><tr><th>Игрок</th><th>SteamID</th><th>Причина</th><th>Админ</th><th>Срок</th><th>Статус</th></tr></thead>
         <tbody id="bans-body"></tbody>
       </table>
+    </div>
+  </div>
+  <div class="tab-view" id="view-rules">
+    <h2 style="font-size:26px;font-weight:900;margin-bottom:18px">Правила проекта <span style="color:#38bdf8">MATEO PROJECT</span></h2>
+    <div class="shop-grid">
+      <div class="priv-card">
+        <div>
+          <div class="priv-title" style="color:#38bdf8">⚔️ Общие правила игроков</div>
+          <ul class="priv-list" style="margin-top:12px">
+            <li><b>1.1</b> Запрещены любые читы, скрипты и сторонний софт — <b>Бан навсегда</b>.</li>
+            <li><b>1.2</b> Оскорбление родных, розжиг и токсичность — <b>Мут от 60 мин. до 7 дней</b>.</li>
+            <li><b>1.3</b> Реклама сторонних серверов и спам в микрофон — <b>Мут / Бан 24 часа</b>.</li>
+            <li><b>1.4</b> Мониторинг (подсказки живым игрокам после смерти) — <b>Кик / Бан 30 мин.</b></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="priv-card adm">
+        <div>
+          <div class="priv-title" style="color:#f59e0b">👑 Правила для ADMIN (150 ₽)</div>
+          <ul class="priv-list" style="margin-top:12px">
+            <li><b>2.1</b> Запрещено банить, кикать или мутить игроков без причины — <b>Снятие прав</b>.</li>
+            <li><b>2.2</b> Перед баном за читы админ обязан убедиться в нарушении в спектрах.</li>
+            <li><b>2.3</b> Запрещено менять карту без голосования игроков в чате.</li>
+            <li><b>2.4</b> Троллинг-функции разрешены только по обоюдному согласию игроков.</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </div>
 </main>
@@ -343,7 +373,7 @@ function updateTopBar() {
 }
 
 function switchTab(tab) {
-  ["modes", "shop", "top", "bans"].forEach(t => {
+  ["modes", "shop", "top", "bans", "rules"].forEach(t => {
     document.getElementById("view-" + t).classList.toggle("active", t === tab);
     document.getElementById("nav-" + t).classList.toggle("act", t === tab);
   });
