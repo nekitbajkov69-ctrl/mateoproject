@@ -191,21 +191,23 @@
       </div>
     </div>
 
-    <div class="support-box">
+    <    <div class="support-box">
       <div>
         <h3 style="font-size:22px;font-weight:900;margin-bottom:6px">❤️ Поддержать проект MATEO PROJECT</h3>
         <p style="color:#93c5fd;font-size:14px">Все средства идут на оплату мощных серверов и развитие проекта</p>
         <div class="presets">
-          <button class="preset-btn" onclick="setDonate(50)">50 ₽</button>
-          <button class="preset-btn" onclick="setDonate(100)">100 ₽</button>
-          <button class="preset-btn" onclick="setDonate(300)">300 ₽</button>
-          <button class="preset-btn" onclick="setDonate(500)">500 ₽</button>
+          <button type="button" class="preset-btn" onclick="document.getElementById('don-sum').value=50">50 ₽</button>
+          <button type="button" class="preset-btn" onclick="document.getElementById('don-sum').value=100">100 ₽</button>
+          <button type="button" class="preset-btn" onclick="document.getElementById('don-sum').value=300">300 ₽</button>
+          <button type="button" class="preset-btn" onclick="document.getElementById('don-sum').value=500">500 ₽</button>
         </div>
       </div>
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
         <input class="inp" id="don-sum" type="number" placeholder="Сумма ₽" style="width:160px;margin:0" />
-        <button class="copy" style="width:auto;padding:12px 24px" onclick="sendDonate()">Поддержать</button>
+        <button type="button" class="copy" style="width:auto;padding:12px 24px" onclick="window.open('https://donationalerts.com'+(document.getElementById('don-sum').value||50),'_blank')">Поддержать</button>
       </div>
+    </div>
+
     </div>
   </div>
 
