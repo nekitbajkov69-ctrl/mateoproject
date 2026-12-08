@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MATEO PROJECT — Игровые серверы CS2</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; scroll-behavior: smooth; }
+    body { background: #090d16; color: #f1f5f9; min-height: 100vh; display: flex; overflow-x: hidden; }
+
+    #bg-video, #bg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    #bg-video { z-index: -2; opacity: 0.55; }
+    #bg-canvas { z-index: -3; }
+    .fade { position: fixed; inset: 0; background: linear-gradient(180deg, rgba(9,13,22,0.72), rgba(9,13,22,0.92)); z-index: -1; pointer-events: none; }
+
+    .side {
+      width: 230px; background: rgba(13, 18, 30, 0.94); border-right: 1px solid #1e2638;
+      padding: 22px 14px; display: flex; flex-direction: column; justify-content: space-between;
+      flex-shrink: 0; position: sticky; top: 0; height: 100vh;
+    }
+    .logo { font-size: 20px; font-weight: 900; margin-bottom: 26px; letter-spacing: 0.5px; padding: 0 8px; }
+    .logo span { color: #38bdf8; }
+    .m-item {
+      padding: 12px 14px; border-radius: 10px; font-size: 14px; font-weight: 700; color: #94a3b8;
+      cursor: pointer; margin-bottom: 6px; transition: 0.15s; display: flex; align-items: center; gap: 10px;
+    }
+    .m-item:hover, .m-item.act { background: #1a2234; color: #fff; }
+    .m-item.act { border-left: 3px solid #38bdf8; }
+    .tg { background: linear-gradient(135deg, #172554, #0f172a); border: 1px solid #2563eb; border-radius: 12px; padding: 14px; text-align: center; font-size: 12px; }
+    .tg a { display: block; background: #2563eb; color: #fff; text-decoration: none; padding: 9px; border-radius: 8px; font-weight: 800; margin-top: 8px; }
+
+    .main { flex: 1; padding: 20px 28px 80px; display: flex; flex-direction: column; min-width: 0; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      background: rgba(15, 20, 32, 0.8); backdrop-filter: blur(10px); border: 1px solid #1e2638;
+      padding: 12px 18px; border-radius: 14px; margin-bottom: 24px;
+    }
+    .btn { background: #1e2638; border: 1px solid #334155; color: #fff; padding: 9px 15px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.2s; }
+    .btn:hover { border-color: #38bdf8; }
+    .btn.blue { background: #2563eb; border-color: #2563eb; }
+    .btn.blue:hover { background: #1d4ed8; }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; width: 100%; margin-bottom: 34px; }
+    .mode-btn {
+      height: 150px; border-radius: 16px; background: rgba(20, 26, 40, 0.88); border: 2px solid #252f44;
+      color: #fff; font-size: 21px; font-weight: 900; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; transition: 0.2s;
+    }
+    .mode-btn:hover, .mode-btn.act { border-color: #38bdf8; background: rgba(37, 99, 235, 0.16); transform: translateY(-3px); box-shadow: 0 10px 25px rgba(56,189,248,0.2); }
+
+    .next-section { display: none; border-top: 1px solid #1e2536; padding-top: 30px; }
+    .next-section.show { display: block; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .sec-head h2 { font-size: 25px; font-weight: 900; }
+    .sec-head h2 span { color: #38bdf8; }
+
+    .srv-list { display: flex; flex-direction: column; gap: 12px; }
+    .srv {
+      background: rgba(20, 26, 40, 0.9); border: 1px solid #252f44; border-radius: 14px; padding: 20px 24px;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s;
+    }
+    .srv:hover { border-color: #38bdf8; background: #192133; }
+    .srv h3 { font-size: 19px; }
+    .srv p { color: #38bdf8; font-size: 14px; font-weight: 800; }
+
+    .support-box {
+      background: linear-gradient(135deg, rgba(23, 37, 84, 0.92), rgba(15, 23, 42, 0.96));
+      border: 1px solid #2563eb; border-radius: 18px; padding: 30px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px;
+    }
+    .presets { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .preset-btn { background: #1e293b; border: 1px solid #3b82f6; color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer; transition: 0.15s; }
+    .preset-btn:hover { background: #2563eb; }
+
+    .search-inp {
+      width: 100%; max-width: 360px; padding: 11px 14px; border-radius: 10px;
+      border: 1px solid #334155; background: #111827; color: #fff; font-size: 14px; margin-bottom: 16px;
+    }
+    .tbl-wrap { background: rgba(20, 26, 40, 0.92); border: 1px solid #252f44; border-radius: 14px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+    th, td { padding: 14px 18px; border-bottom: 1px solid #1e2638; }
+    th { color: #94a3b8; font-size: 12px; text-transform: uppercase; background: rgba(11, 14, 20, 0.6); }
+    tr:last-child td { border-bottom: none; }
+    .badge-ban { background: rgba(239, 68, 68, 0.2); color: #f87171; padding: 4px 9px; border-radius: 6px; font-size: 12px; font-weight: 800; }
+    .rank-1 { color: #facc15; font-weight: 900; }
+
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+    .modal.open { display: flex; }
+    .box { background: #111827; border: 1px solid #334155; border-radius: 16px; max-width: 460px; width: 100%; padding: 24px; }
+    .text { background: #0b1120; border: 1px solid #1e293b; padding: 14px; border-radius: 10px; margin: 14px 0; white-space: pre-line; line-height: 1.5; }
+    .inp { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #0b1120; color: #fff; font-size: 14px; margin: 10px 0 14px; }
+    .copy { width: 100%; padding: 13px; border-radius: 10px; border: none; background: #2563eb; color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; }
+    .copy:hover { background: #1d4ed8; }
+
+    @media (max-width: 900px) {
+      .side { display: none; }
+      .modes { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<video id="bg-video" src="bg.mp4" autoplay loop muted playsinline></video>
+<canvas id="bg-canvas"></canvas>
+<div class="fade"></div>
+
+<aside class="side">
+  <div>
+    <div class="logo">MATEO <span>PROJECT</span></div>
+    <div class="m-item act" id="nav-modes" onclick="switchTab('modes')">🎮 Режимы</div>
+    <div class="m-item" id="nav-shop" onclick="switchTab('shop')" style="color:#f59e0b">🛒 Магазин</div>
+    <div class="m-item" id="nav-top" onclick="switchTab('top')">🏆 Лидерборд</div>
+    <div class="m-item" id="nav-bans" onclick="switchTab('bans')">🚫 Баны</div>
+  </div>
+  <div class="tg">
+    <b>MATEO PROJECT TG</b>
+    <a href="https://t.me" target="_blank">Открыть канал</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="top">
+    <div><b>MATEO PROJECT</b> · CS2 128 TICK</div>
+    <div id="auth-area" style="display:flex;gap:8px">
+      <button class="btn" onclick="openAuth('login')">Вход</button>
+      <button class="btn blue" onclick="openAuth('reg')">Регистрация</button>
+    </div>
+  </div>
+
+  <div class="tab-view active" id="view-modes">
+    <div class="modes" id="modes"></div>
+    <section class="next-section" id="next-sec">
+      <div class="sec-head">
+        <h2 id="sec-title">Серверы <span>PUBLIC</span></h2>
+        <button class="btn" onclick="window.scrollTo(0,0)">↑ Наверх</button>
+      </div>
+      <div class="srv-list" id="srvs"></div>
+    </section>
+  </div>
+
+  <div class="tab-view" id="view-shop">
+    <h2 style="font-size:26px;font-weight:900;margin-bottom:18px">Поддержка проекта <span style="color:#38bdf8">MATEO PROJECT</span></h2>
+    <div class="support-box">
+      <div>
+        <h3 style="font-size:22px;font-weight:900;margin-bottom:6px">❤️ Поддержать проект MATEO PROJECT</h3>
+        <p style="color:#93c5fd;font-size:14px">Все средства идут на оплату мощных серверов и развитие проекта</p>
+        <div class="presets">
+          <button class="preset-btn" onclick="setDonate(50)">50 ₽</button>
+          <button class="preset-btn" onclick="setDonate(100)">100 ₽</button>
+          <button class="preset-btn" onclick="setDonate(300)">300 ₽</button>
+          <button class="preset-btn" onclick="setDonate(500)">500 ₽</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <input class="inp" id="don-sum" type="number" placeholder="Сумма ₽" style="width:160px;margin:0" />
+        <button class="copy" style="width:auto;padding:12px 24px" onclick="sendDonate()">Поддержать</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-view" id="view-top">
+    <h2 style="font-size:26px;font-weight:900;margin-bottom:14px">🏆 Лидерборд игроков <span style="color:#38bdf8">MATEO PROJECT</span></h2>
+    <input class="search-inp" placeholder="Поиск игрока по нику или SteamID..." oninput="renderTop(this.value)" />
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Место</th><th>Игрок</th><th>SteamID</th><th>Очки</th><th>Убийства</th><th>K/D</th></tr></thead>
+        <tbody id="top-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tab-view" id="view-bans">
+    <h2 style="font-size:26px;font-weight:900;margin-bottom:14px">🚫 Список блокировок <span style="color:#f87171">MATEO PROJECT</span></h2>
+    <input class="search-inp" placeholder="Поиск забаненного игрока..." oninput="renderBans(this.value)" />
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Игрок</th><th>SteamID</th><th>Причина</th><th>Админ</th><th>Срок</th><th>Статус</th></tr></thead>
+        <tbody id="bans-body"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div class="modal" id="modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between">
+      <h3 id="m-t"></h3>
+      <button onclick="document.getElementById('modal').classList.remove('open')" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer">✕</button>
+    </div>
+    <div class="text" id="m-b"></div>
+    <button class="copy" id="m-c">Скопировать</button>
+  </div>
+</div>
+
+<div class="modal" id="auth-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between">
+      <h3 id="auth-title">Вход в профиль</h3>
+      <button onclick="document.getElementById('auth-modal').classList.remove('open')" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer">✕</button>
+    </div>
+    <input class="inp" id="a-login" placeholder="Ник / Логин" />
+    <input class="inp" id="a-pass" type="password" placeholder="Пароль" />
+    <input class="inp" id="a-sid" placeholder="Ваш SteamID (необязательно)" style="display:none" />
+    <button class="copy" id="auth-submit">Войти</button>
+  </div>
+</div>
+<script>
+const DONATE_URL = "https://www.donationalerts.com/r/landishadwda";
+
+const db = [
+  { id: "PUBLIC", ic: "🔥", list: [
+    { name: "MATEO PUBLIC #1 | MIRAGE", text: "connect 185.135.80.10:27015\nКлассический паблик Mirage" },
+    { name: "MATEO PUBLIC #2 | DUST 2", text: "connect 185.135.80.10:27016\nКлассический паблик Dust 2" },
+    { name: "MATEO PUBLIC #3 | ALL MAPS", text: "connect 185.135.80.10:27017\nВсе соревновательные карты" }
+  ]},
+  { id: "AWP", ic: "🎯", list: [
+    { name: "MATEO AWP #1 | LEGO 2", text: "connect 185.135.80.11:27015\nСнайперские бои на AWP Lego 2" },
+    { name: "MATEO AWP #2 | INDIA", text: "connect 185.135.80.11:27016\nБыстрая игра на AWP India" },
+    { name: "MATEO AWP #3 | ONLY HS", text: "connect 185.135.80.11:27017\nУрон только в голову" }
+  ]},
+  { id: "DM", ic: "💀", list: [
+    { name: "MATEO DM #1 | FFA MIRAGE", text: "connect 185.135.80.12:27015\nКаждый сам за себя на Mirage" },
+    { name: "MATEO DM #2 | PISTOLS", text: "connect 185.135.80.12:27016\nТолько пистолеты" },
+    { name: "MATEO DM #3 | HEADSHOT", text: "connect 185.135.80.12:27017\nТренировка аима в голову" }
+  ]},
+  { id: "DUELS", ic: "⚔️", list: [
+    { name: "MATEO DUELS #1 | 1x1", text: "connect 185.135.80.13:27015\nДуэли 1 на 1" },
+    { name: "MATEO DUELS #2 | 2x2", text: "connect 185.135.80.13:27016\nНапарники 2 на 2" },
+    { name: "MATEO DUELS #3 | AWP", text: "connect 185.135.80.13:27017\nДуэли только на AWP" }
+  ]},
+ 
+  { id: "5X5", ic: "🏆", list: [
+    { name: "MATEO 5X5 #1 | MIRAGE", text: "connect 185.135.80.15:27015\nСоревновательный 5 на 5" },
+    { name: "MATEO 5X5 #2 | DUST 2", text: "connect 185.135.80.15:27016\nСоревновательный Dust 2" },
+    { name: "MATEO 5X5 #3 | ANCIENT", text: "connect 185.135.80.15:27017\nСоревновательный Ancient" }
+  ]},
+  { id: "BHOP", ic: "🐇", list: [
+    { name: "MATEO BHOP #1 | EASY", text: "connect 185.135.80.16:27015\nЛёгкие карты для распрыжки" },
+    { name: "MATEO BHOP #2 | MEDIUM", text: "connect 185.135.80.16:27016\nСредний уровень BHOP" },
+    { name: "MATEO BHOP #3 | HARD", text: "connect 185.135.80.16:27017\nСложные карты BHOP" }
+  ]},
+  
+];
+
+let leaders = [];
+let bans = [];
+let cur = "";
+let usersDB = JSON.parse(localStorage.getItem("mateo_users_db") || "{}");
+let user = JSON.parse(localStorage.getItem("mateo_user") || "null");
+
+function openAuth(mode) {
+  const isReg = mode === "reg";
+  document.getElementById("auth-title").textContent = isReg ? "Регистрация в MATEO PROJECT" : "Вход в профиль";
+  document.getElementById("a-sid").style.display = isReg ? "block" : "none";
+  const btn = document.getElementById("auth-submit");
+  btn.textContent = isReg ? "Создать аккаунт" : "Войти";
+
+  btn.onclick = () => {
+    const login = document.getElementById("a-login").value.trim();
+    const pass = document.getElementById("a-pass").value.trim();
+    const sid = document.getElementById("a-sid").value.trim();
+    if (!login || !pass) return alert("Введите ник и пароль!");
+
+    if (isReg) {
+      if (usersDB[login]) return alert("Этот ник уже занят!");
+      usersDB[login] = { pass, sid };
+      localStorage.setItem("mateo_users_db", JSON.stringify(usersDB));
+      user = { login, sid };
+    } else {
+      if (!usersDB[login] || usersDB[login].pass !== pass) return alert("Неверный ник или пароль!");
+      user = { login, sid: usersDB[login].sid };
+    }
+
+    localStorage.setItem("mateo_user", JSON.stringify(user));
+    document.getElementById("auth-modal").classList.remove("open");
+    updateTopBar();
+  };
+  document.getElementById("auth-modal").classList.add("open");
+}
+
+function logoutUser() { user = null; localStorage.removeItem("mateo_user"); updateTopBar(); }
+
+function updateTopBar() {
+  const authEl = document.getElementById("auth-area");
+  authEl.innerHTML = user
+    ? `<button class="btn" onclick="logoutUser()">👤 ${user.login} (Выйти)</button>`
+    : `<button class="btn" onclick="openAuth('login')">Вход</button><button class="btn blue" onclick="openAuth('reg')">Регистрация</button>`;
+}
+
+function switchTab(tab) {
+  ["modes", "shop", "top", "bans"].forEach(t => {
+    document.getElementById("view-" + t).classList.toggle("active", t === tab);
+    document.getElementById("nav-" + t).classList.toggle("act", t === tab);
+  });
+}
+
+function setDonate(v) { document.getElementById("don-sum").value = v; }
+function sendDonate() {
+  const sum = Number(document.getElementById("don-sum").value);
+  const url = sum > 0 ? `${DONATE_URL}?amount=${sum}` : DONATE_URL;
+  window.open(url, "_blank");
+  document.getElementById("don-sum").value = "";
+}
+
+function renderModes() {
+  document.getElementById("modes").innerHTML = db.map(m =>
+    `<div class="mode-btn ${m.id===cur?'act':''}" onclick="selectMode('${m.id}')">
+      <span style="font-size:38px">${m.ic}</span><b>${m.id}</b>
+    </div>`
+  ).join("");
+  if (!cur) return;
+  const active = db.find(x => x.id === cur);
+  document.getElementById("sec-title").innerHTML = `Серверы <span>${active.id}</span>`;
+  document.getElementById("srvs").innerHTML = active.list.map((s, i) =>
+    `<div class="srv" onclick="openSrv(${i})"><h3>${active.ic} ${s.name}</h3><p>Открыть →</p></div>`
+  ).join("");
+}
+
+function selectMode(id) {
+  cur = id;
+  renderModes();
+  const sec = document.getElementById("next-sec");
+  sec.classList.add("show");
+  sec.scrollIntoView({ behavior: "smooth" });
+}
+
+function openSrv(i) {
+  const s = db.find(x => x.id === cur).list[i];
+  document.getElementById("m-t").textContent = s.name;
+  document.getElementById("m-b").textContent = s.text;
+  const btn = document.getElementById("m-c");
+  btn.textContent = "Скопировать";
+  btn.onclick = () => { navigator.clipboard.writeText(s.text); btn.textContent = "Скопировано!"; };
+  document.getElementById("modal").classList.add("open");
+}
+
+function renderTop(q = "") {
+  const f = leaders.filter(x => x.nick.toLowerCase().includes(q.toLowerCase()) || x.sid.toLowerCase().includes(q.toLowerCase()));
+  document.getElementById("top-body").innerHTML = f.length
+    ? f.map((x, i) => `<tr><td class="${i===0?'rank-1':''}">#${i+1}</td><td><b>${x.nick}</b></td><td><code>${x.sid}</code></td><td style="color:#38bdf8;font-weight:800">${x.pts}</td><td>${x.kills}</td><td>${x.kd}</td></tr>`).join("")
+    : `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:28px">Пока нет игроков в рейтинге</td></tr>`;
+}
+
+function renderBans(q = "") {
+  const f = bans.filter(x => x.nick.toLowerCase().includes(q.toLowerCase()) || x.sid.toLowerCase().includes(q.toLowerCase()));
+  document.getElementById("bans-body").innerHTML = f.length
+    ? f.map(x => `<tr><td><b>${x.nick}</b></td><td><code>${x.sid}</code></td><td>${x.reason}</td><td>${x.admin}</td><td>${x.term}</td><td><span class="badge-ban">Забанен</span></td></tr>`).join("")
+    : `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:28px">Список блокировок пуст</td></tr>`;
+}
+
+async function syncStats() {
+  try {
+    const res = await fetch("data.json?t=" + Date.now());
+    if (!res.ok) return;
+    const json = await res.json();
+    leaders = Array.isArray(json.leaders) ? json.leaders : [];
+    bans = Array.isArray(json.bans) ? json.bans : [];
+    renderTop(document.querySelector("#view-top .search-inp")?.value || "");
+    renderBans(document.querySelector("#view-bans .search-inp")?.value || "");
+  } catch (e) {}
+}
+setInterval(syncStats, 15000);
+
+const cvs = document.getElementById("bg-canvas"), ctx = cvs.getContext("2d");
+let W, H, pts = [];
+function resizeBg() {
+  W = cvs.width = innerWidth; H = cvs.height = innerHeight;
+  pts = Array.from({ length: 70 }, () => ({ x: Math.random()*W, y: Math.random()*H, vx: (Math.random()-0.5)*0.5, vy: (Math.random()-0.5)*0.5, r: Math.random()*2+1 }));
+}
+function loopBg() {
+  ctx.clearRect(0, 0, W, H);
+  pts.forEach((p, i) => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > W) p.vx *= -1;
+    if (p.y < 0 || p.y > H) p.vy *= -1;
+    ctx.fillStyle = "rgba(56,189,248,0.65)";
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+    for (let j = i + 1; j < pts.length; j++) {
+      const d = Math.hypot(p.x - pts[j].x, p.y - pts[j].y);
+      if (d < 120) {
+        ctx.strokeStyle = `rgba(56,189,248,${0.2*(1-d/120)})`;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+      }
+    }
+  });
+  requestAnimationFrame(loopBg);
+}
+addEventListener("resize", resizeBg); resizeBg(); loopBg();
+
+updateTopBar();
+renderModes();
+renderTop();
+renderBans();
+syncStats();
+</script>
+</body>
+</html>
