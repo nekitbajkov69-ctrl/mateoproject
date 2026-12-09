@@ -50,7 +50,7 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; transition: 0.2s;
     }
     .mode-btn:hover, .mode-btn.act { border-color: #38bdf8; background: rgba(37, 99, 235, 0.16); ; box-shadow: 0 10px 25px rgba(56,189,248,0.2); }.mode-btn { position: relative; overflow: hidden; background-size: cover; background-position: center; }
-.mode-btn::before { content: ""; position: absolute; inset: 0; background: rgba(15, 23, 42, 0.62); z-index: 0; }
+.mode-btn::before { content: ""; position: absolute; inset: 0; background: rgba(15, 23, 42, 0.62); z-index: 0; pointer-events: none; }
 .mode-btn > * { position: relative; z-index: 1; }
 
 
@@ -411,20 +411,22 @@ function goDonate() {
   const sum = Number(document.getElementById("don-sum").value) || 50;
   window.open(`${DONATE_URL}?amount=${sum}`, "_blank");
 }
-
-
 function renderModes() {
   document.getElementById("modes").innerHTML = db.map(m => `
     <div class="mode-btn ${m.id===cur?'act':''}" style="background-image:url('${m.img || ''}')" onclick="selectMode('${m.id}')">
       <b>${m.id}</b>
     </div>
   `).join("");
-
+  if (!cur) return;
+  const active = db.find(x => x.id === cur);
   document.getElementById("sec-title").innerHTML = `Серверы <span>${active.id}</span>`;
-  document.getElementById("srvs").innerHTML = active.list.map((s, i) =>
-    `<div class="srv" onclick="openSrv(${i})"><h3>${active.ic} ${s.name}</h3><p>Открыть →</p></div>`
-  ).join("");
+  document.getElementById("srvs").innerHTML = active.list.map((s, i) => `
+    <div class="srv" onclick="openSrv(${i})"><h3>${active.id} | ${s.name}</h3><p>Открыть ➔</p></div>
+  `).join("");
+  document.getElementById("next-sec").classList.add("show");
 }
+
+
 
 function selectMode(id) {
   cur = id;
