@@ -49,7 +49,10 @@
       color: #fff; font-size: 21px; font-weight: 900; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; transition: 0.2s;
     }
-    .mode-btn:hover, .mode-btn.act { border-color: #38bdf8; background: rgba(37, 99, 235, 0.16); transform: translateY(-3px); box-shadow: 0 10px 25px rgba(56,189,248,0.2); }
+    .mode-btn:hover, .mode-btn.act { border-color: #38bdf8; background: rgba(37, 99, 235, 0.16); transform: translateY(-3px); box-shadow: 0 10px 25px rgba(56,189,248,0.2); }.mode-btn { position: relative; overflow: hidden; background-size: cover; background-position: center; }
+.mode-btn::before { content: ""; position: absolute; inset: 0; background: rgba(15, 23, 42, 0.62); z-index: 0; }
+.mode-btn > * { position: relative; z-index: 1; }
+
 
     .next-section { display: none; border-top: 1px solid #1e2536; padding-top: 30px; }
     .next-section.show { display: block; }
@@ -300,28 +303,28 @@
 const DONATE_URL = "https://www.donationalerts.com/r/landishadwda";
 
 const db = [
-  { id: "PUBLIC", ic: "🔥", list: [
+  { id: "PUBLIC", img: "public.jpg", list: [
     { name: "MATEO PUBLIC #1 | MIRAGE", text: "connect 185.135.80.10:27015\nКлассический паблик Mirage" },
     { name: "MATEO PUBLIC #2 | DUST 2", text: "connect 185.135.80.10:27016\nКлассический паблик Dust 2" },
     { name: "MATEO PUBLIC #3 | ALL MAPS", text: "connect 185.135.80.10:27017\nВсе соревновательные карты" }
   ]},
-  { id: "AWP", ic: "🎯", list: [
+   { id: "AWP", img: "awp lego.jpg", list: [
     { name: "MATEO AWP #1 | LEGO 2", text: "connect 185.135.80.11:27015\nСнайперские бои на AWP Lego 2" },
     { name: "MATEO AWP #2 | INDIA", text: "connect 185.135.80.11:27016\nБыстрая игра на AWP India" },
     { name: "MATEO AWP #3 | ONLY HS", text: "connect 185.135.80.11:27017\nУрон только в голову" }
   ]},
-  { id: "DM", ic: "💀", list: [
+    { id: "DM", img: "dm.jpg", list: [
     { name: "MATEO DM #1 | FFA MIRAGE", text: "connect 185.135.80.12:27015\nКаждый сам за себя на Mirage" },
     { name: "MATEO DM #2 | PISTOLS", text: "connect 185.135.80.12:27016\nТолько пистолеты" },
     { name: "MATEO DM #3 | HEADSHOT", text: "connect 185.135.80.12:27017\nТренировка аима в голову" }
   ]},
-  { id: "DUELS", ic: "⚔️", list: [
+    { id: "DUELS", img: "duels.jpg", list: [
     { name: "MATEO DUELS #1 | 1x1", text: "connect 185.135.80.13:27015\nДуэли 1 на 1" },
     { name: "MATEO DUELS #2 | 2x2", text: "connect 185.135.80.13:27016\nНапарники 2 на 2" },
     { name: "MATEO DUELS #3 | AWP", text: "connect 185.135.80.13:27017\nДуэли только на AWP" }
   ]},
  
-  { id: "BHOP", ic: "🐇", list: [
+  { id: "BHOP", img: "bhop_emevaelx3.webp", list: [
     { name: "MATEO BHOP #1 | EASY", text: "connect 185.135.80.16:27015\nЛёгкие карты для распрыжки" },
     { name: "MATEO BHOP #2 | MEDIUM", text: "connect 185.135.80.16:27016\nСредний уровень BHOP" },
     { name: "MATEO BHOP #3 | HARD", text: "connect 185.135.80.16:27017\nСложные карты BHOP" }
@@ -411,13 +414,12 @@ function goDonate() {
 
 
 function renderModes() {
-  document.getElementById("modes").innerHTML = db.map(m =>
-    `<div class="mode-btn ${m.id===cur?'act':''}" onclick="selectMode('${m.id}')">
-      <span style="font-size:38px">${m.ic}</span><b>${m.id}</b>
-    </div>`
-  ).join("");
-  if (!cur) return;
-  const active = db.find(x => x.id === cur);
+  document.getElementById("modes").innerHTML = db.map(m => `
+    <div class="mode-btn ${m.id===cur?'act':''}" style="background-image:url('${m.img || ''}')" onclick="selectMode('${m.id}')">
+      <b>${m.id}</b>
+    </div>
+  `).join("");
+
   document.getElementById("sec-title").innerHTML = `Серверы <span>${active.id}</span>`;
   document.getElementById("srvs").innerHTML = active.list.map((s, i) =>
     `<div class="srv" onclick="openSrv(${i})"><h3>${active.ic} ${s.name}</h3><p>Открыть →</p></div>`
