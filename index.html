@@ -412,29 +412,42 @@ function goDonate() {
   window.open(`${DONATE_URL}?amount=${sum}`, "_blank");
 }
 function renderModes() {
-  document.getElementById("modes").innerHTML = db.map(m => `
-    <div class="mode-btn ${m.id===cur?'act':''}" style="background-image:url('${m.img || ''}')" onclick="selectMode('${m.id}')">
-      <b>${m.id}</b>
+  const modesBox = document.getElementById("modes");
+  const nextSec = document.getElementById("next-sec");
+
+  if (!cur) {
+    modesBox.style.display = "grid";
+    nextSec.classList.remove("show");
+    modesBox.innerHTML = db.map(m => `
+      <div class="mode-btn" style="background-image:url('${m.img || ''}')" onclick="selectMode('${m.id}')">
+        <b>${m.id}</b>
+      </div>
+    `).join("");
+    return;
+  }
+
+  modesBox.style.display = "none";
+  nextSec.classList.add("show");
+  const active = db.find(x => x.id === cur);
+
+  document.getElementById("sec-title").innerHTML = `
+    <button class="btn" style="margin-right:12px" onclick="selectMode(null)">← Назад</button>
+    Серверы <span>${active.id}</span>
+  `;
+
+  document.getElementById("srvs").style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px;";
+  document.getElementById("srvs").innerHTML = active.list.map((s, i) => `
+    <div class="mode-btn" style="background-image:url('${active.img || ''}')" onclick="openSrv(${i})">
+      <b style="text-align:center; padding:0 12px">${s.name}</b>
     </div>
   `).join("");
-  if (!cur) return;
-  const active = db.find(x => x.id === cur);
-  document.getElementById("sec-title").innerHTML = `Серверы <span>${active.id}</span>`;
-  document.getElementById("srvs").innerHTML = active.list.map((s, i) => `
-    <div class="srv" onclick="openSrv(${i})"><h3>${active.id} | ${s.name}</h3><p>Открыть ➔</p></div>
-  `).join("");
-  document.getElementById("next-sec").classList.add("show");
 }
-
-
 
 function selectMode(id) {
   cur = id;
   renderModes();
-  const sec = document.getElementById("next-sec");
-  sec.classList.add("show");
-  sec.scrollIntoView({ behavior: "smooth" });
 }
+
 
 function openSrv(i) {
   const s = db.find(x => x.id === cur).list[i];
