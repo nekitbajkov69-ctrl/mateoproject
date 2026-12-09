@@ -442,11 +442,7 @@ function renderModes() {
     </div>
   `).join("");
 
-  document.getElementById("srvs").innerHTML = active.list.map((s, i) => `
-    <div class="mode-btn" style="background-image:url('${active.img || ''}')" onclick="openSrv(${i})">
-      <b style="text-align:center; padding:0 12px">${s.name}</b>
-    </div>
-  `).join("");
+ 
 }
 
 function selectMode(id) {
