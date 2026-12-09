@@ -394,17 +394,9 @@ function showToast(msg) {
 }
 
 function buyPriv(name, price) {
-  document.getElementById("buy-title").textContent = `Покупка ${name} — ${price} ₽`;
-  const goBtn = document.getElementById("buy-go");
-  goBtn.onclick = () => {
-    const steam = document.getElementById("buy-steam").value.trim();
-    if (!steam) { alert("Пожалуйста, введи свой SteamID или ссылку на профиль!"); return; }
-    navigator.clipboard.writeText(`${name} | ${steam}`);
-    showToast("📋 Данные скопированы! Вставь их в комментарий к донату");
-    setTimeout(() => window.open(`${DONATE_URL}?amount=${price}`, "_blank"), 600);
-  };
-  document.getElementById("buy-modal").classList.add("open");
+  window.open("https://donationalerts.com", "_blank");
 }
+
 function setDonate(v) {
   document.getElementById("don-sum").value = v;
 }
