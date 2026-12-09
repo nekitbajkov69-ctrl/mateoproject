@@ -435,7 +435,13 @@ function renderModes() {
     Серверы <span>${active.id}</span>
   `;
 
-  document.getElementById("srvs").style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px;";
+   document.getElementById("srvs").style.cssText = "display:grid; grid-template-columns:repeat(3, 1fr); gap:16px;";
+  document.getElementById("srvs").innerHTML = active.list.map((s, i) => `
+    <div class="mode-btn" style="background-image:url('${s.img || active.img || ''}')" onclick="openSrv(${i})">
+      <b style="text-align:center; padding:0 12px">${s.name}</b>
+    </div>
+  `).join("");
+
   document.getElementById("srvs").innerHTML = active.list.map((s, i) => `
     <div class="mode-btn" style="background-image:url('${active.img || ''}')" onclick="openSrv(${i})">
       <b style="text-align:center; padding:0 12px">${s.name}</b>
